@@ -76,7 +76,10 @@ GET /:token/comment/:owner/:repo/:issue_number/:body
 GET /:token/close-issue/:owner/:repo/:issue_number
 ```
 
-### Generic proxy (any HTTP request)
+### Generic proxy (any HTTP request to an allowed host)
+
+Restricted to `api.github.com` — requests to any other host are rejected
+with `403`. Edit `ALLOWED_HOSTS` in `server.js` to widen this.
 
 **Step 1 — build the encoded URL:**
 ```
@@ -101,7 +104,13 @@ Create a **Fine-grained PAT** scoped to the target repo with **Issues: Read and 
 
 Settings → Developer settings → Personal access tokens → Fine-grained tokens
 
-Token goes in the `:token` path segment. Keep it out of logs.
+Token goes in the `:token` path segment.
+
+**⚠️ The token lives in the URL, not a header.** Any tunnel provider,
+proxy, or browser in the request path can capture it in access logs or
+history — treat every full proxy URL as a credential. Prefer short-lived,
+narrowly-scoped fine-grained PATs, and rotate/revoke the token when you're
+done with a session.
 
 ---
 

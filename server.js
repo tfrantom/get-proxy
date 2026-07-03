@@ -5,6 +5,15 @@ const app = express();
 const PORT = 3000;
 
 const GH = 'https://api.github.com';
+const ALLOWED_HOSTS = ['api.github.com'];
+
+function isAllowedUrl(url) {
+  try {
+    return ALLOWED_HOSTS.includes(new URL(url).hostname);
+  } catch {
+    return false;
+  }
+}
 const HEADERS = (token) => ({
   'Authorization': `Bearer ${token}`,
   'Accept': 'application/vnd.github+json',
@@ -171,6 +180,10 @@ app.get('/:token/build', (req, res) => {
     return res.status(400).json({ error: '?url= is required' });
   }
 
+  if (!isAllowedUrl(url)) {
+    return res.status(403).json({ error: `url must target an allowed host: ${ALLOWED_HOSTS.join(', ')}` });
+  }
+
   const reqObj = { method: method.toUpperCase(), url };
 
   if (body) {
@@ -209,6 +222,10 @@ app.get('/:token/x/:blob', async (req, res) => {
 
   if (!url) {
     return res.status(400).json({ error: 'blob must contain a "url" field' });
+  }
+
+  if (!isAllowedUrl(url)) {
+    return res.status(403).json({ error: `url must target an allowed host: ${ALLOWED_HOSTS.join(', ')}` });
   }
 
   console.log(`[x] ${method} ${url}`, body || '');
